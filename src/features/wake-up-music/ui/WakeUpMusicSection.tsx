@@ -1,7 +1,7 @@
 "use no memo";
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import { MusicListItem } from "@/entities/music/ui/MusicListItem";
 import { TextButton } from "@/shared/ui/Button/TextButton";
@@ -53,6 +53,11 @@ export function WakeUpMusicSection({
   const [isListModalOpen, setIsListModalOpen] = useState(false);
 
   const isApplyDisabled = !isToday || !canApply || applyMutation.isPending;
+
+  const handleSubmitMusic = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    handleApplyMusic();
+  };
 
   const handleOpenList = () => {
     setIsListModalOpen(true);
@@ -120,7 +125,10 @@ export function WakeUpMusicSection({
         </div>
 
         <div className="flex w-full min-w-0 flex-col gap-6 lg:w-auto lg:max-w-[380px] lg:gap-20">
-          <div className="flex min-w-0 flex-col gap-3">
+          <form
+            className="flex min-w-0 flex-col gap-3"
+            onSubmit={handleSubmitMusic}
+          >
             <span className="text-main-text text-text-2">음악 신청</span>
             <TextField
               placeholder="URL을 입력해주세요"
@@ -128,17 +136,17 @@ export function WakeUpMusicSection({
               onChange={(e) => setUrlInput(e.target.value)}
             />
             <TextButton
+              type="submit"
               variant={isApplyDisabled ? "disabled" : "filled"}
               size="wide"
               className="w-full"
-              onClick={handleApplyMusic}
             >
               {isToday ? "신청하기" : "신청 불가"}
             </TextButton>
             <div className="flex flex-col gap-1">
               <NoteText>※ 기상음악은 오늘 날짜에만 신청할 수 있어요</NoteText>
             </div>
-          </div>
+          </form>
 
           {!compact && (
             <Calendar
